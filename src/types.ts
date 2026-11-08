@@ -100,6 +100,14 @@ export interface ApexTreeExposed {
   toggleCard: (nodeId: string) => void;
   zoom: (factor: number) => void;
   centerOnNode: (nodeId: string) => void;
+  /**
+   * Re-read the `--apex-tree-*` variables, the `--apx-*` tokens, the registered
+   * theme and the page's design system, and repaint at the current zoom. Call it
+   * after a stylesheet swap (an Ignite UI light/dark switch, say) or when the
+   * `apextree/ignite-ui` add-on loads after the first render. Requires
+   * apextree >= 2.3.0; a no-op on older cores.
+   */
+  refreshTokens: () => void;
   getGraph: () => GraphInstance | null;
 }
 

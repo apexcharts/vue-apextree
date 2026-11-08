@@ -141,6 +141,13 @@ All fields map directly to [`TreeOptions`](https://github.com/apexcharts/apextre
 | `tooltipMinWidth` | `number` | `100` | Tooltip minimum width in pixels |
 | `tooltipMaxWidth` | `number` | — | Tooltip maximum width in pixels |
 
+**Theming**
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `designSystem` | `boolean` | `true` | Follow the page's design system (see [Using with Ignite UI](#using-with-ignite-ui)) |
+| `tokens` | `boolean` | `true` | Read the `--apx-*` family tokens and the design system |
+
 ## Events
 
 | Event | Payload | Description |
@@ -205,6 +212,7 @@ Conveniences for the common verbs. Anything not listed is reachable through
 | `toggleCard` | `(nodeId: string) => void` | Expand or collapse a node's card in place |
 | `zoom` | `(factor: number) => void` | Zoom relative to the current scale |
 | `centerOnNode` | `(nodeId: string) => void` | Center the camera on a node |
+| `refreshTokens` | `() => void` | Re-read the theme tokens and repaint (`apextree >= 2.3.0`) |
 | `getGraph` | `() => GraphInstance \| null` | Get the underlying graph instance |
 
 Everything from `updateData` down requires `apextree >= 2.0.0`.
@@ -240,6 +248,60 @@ previous behavior and rebuilds the chart.
 
 Changing `options` still rebuilds the instance, since options are read at
 construction. Keep `options` stable if you update `data` frequently.
+
+## Using with Ignite UI
+
+From ApexTree 2.3.0, trees can follow the Ignite UI theme on the page: text,
+borders, the accent, the font, surfaces, light or dark. It is an add-on that ships
+in the core `apextree` package. Import it once, in `main.ts` or anywhere before
+the first tree renders:
+
+```ts
+import 'apextree/ignite-ui';
+```
+
+Without a bundler, load `apextree.ignite-ui.min.js` with a script tag, before or
+after `apextree.min.js`. Without the add-on the `--ig-*` tokens are ignored, with
+no error; the `--apx-*` tokens work either way.
+
+When several layers set the same thing, the highest one wins:
+
+| Rank | Source |
+|------|--------|
+| 1 | An option you pass in `options` |
+| 2 | An `--apex-tree-*` CSS variable |
+| 3 | An `--apx-*` family token |
+| 4 | The named or registered `theme` |
+| 5 | The Ignite UI `--ig-*` tokens |
+| 6 | The built-in defaults |
+
+Leave `theme` unset to follow a design system that declares a dark variant;
+naming a theme pins it.
+
+To turn it off for one tree, pass `designSystem: false` (the `--apx-*` tokens
+still apply) or `tokens: false` (neither the `--apx-*` tokens nor the design
+system are read):
+
+```vue
+<ApexTreeChart :data="data" :options="{ designSystem: false }" />
+```
+
+The tree reads its tokens on every render. After a stylesheet swap (an Ignite UI
+light/dark switch, say), or when the add-on loads after the first render, call
+`refreshTokens()` on the template ref. Nodes, expanded cards, selection, focus and
+the active path are kept:
+
+```ts
+themeLink.onload = () => treeRef.value?.refreshTokens();
+```
+
+If the theme's font is a web font that finishes loading after the first render,
+the tree is drawn with the fallback font until then; call `refreshTokens()` once it
+has loaded:
+
+```ts
+document.fonts.ready.then(() => treeRef.value?.refreshTokens());
+```
 
 ## Custom Node Templates
 

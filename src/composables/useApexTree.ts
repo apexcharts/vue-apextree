@@ -6,6 +6,8 @@ import type { GraphInstance } from '../types'
 interface ApexTreeInstance {
   render(data: NestedNode): GraphInstance
   destroy(): void
+  /** apextree >= 2.3.0 */
+  refreshTokens?(): void
 }
 
 /**
@@ -165,6 +167,15 @@ export function useApexTree() {
   }
 
   /**
+   * re-reads the theme tokens (CSS variables, `--apx-*` tokens, the registered
+   * theme and the page's design system) and repaints at the current zoom.
+   * Requires apextree >= 2.3.0; a no-op on older cores.
+   */
+  function refreshTokens(): void {
+    treeRef.value?.refreshTokens?.()
+  }
+
+  /**
    * gets the underlying graph instance
    */
   function getGraph(): GraphInstance | null {
@@ -201,6 +212,7 @@ export function useApexTree() {
     toggleCard,
     zoom,
     centerOnNode,
+    refreshTokens,
     getGraph,
     destroy,
   }

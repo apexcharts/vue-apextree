@@ -26,6 +26,7 @@ const {
   toggleCard,
   zoom,
   centerOnNode,
+  refreshTokens,
   getGraph,
 } = useApexTree();
 
@@ -105,6 +106,7 @@ defineExpose<ApexTreeExposed>({
   toggleCard: (nodeId: string) => toggleCard(nodeId),
   zoom: (factor: number) => zoom(factor),
   centerOnNode: (nodeId: string) => centerOnNode(nodeId),
+  refreshTokens: () => refreshTokens(),
   getGraph: () => getGraph(),
 });
 </script>
